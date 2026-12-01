@@ -25,7 +25,7 @@ export const CURRICULAR_AREAS = INITIAL_CURRICULAR_AREAS;
 export const GRADES = [1, 2, 3, 4, 5] as const;
 
 export const DOCUMENT_TYPES = ['Libro', 'Guía', 'Ficha', 'Investigación', 'Presentación'] as const;
-export const DOCUMENT_FORMATS = ['PDF', 'DOCX', 'PPT', 'ePub'] as const;
+export const DOCUMENT_FORMATS = ['PDF', 'DOCX', 'PPT', 'PPTX', 'ePub', 'TXT', 'ODT', 'MP3', 'JPG', 'PNG'] as const;
 
 export type Grade = (typeof GRADES)[number];
 export type DocumentType = (typeof DOCUMENT_TYPES)[number];

@@ -1,8 +1,11 @@
+import { DialogFocus } from '../../../shared/dialog-focus';
+import { MaterialAccess } from '../../../shared/material-access';
 import { Component, input, output } from '@angular/core';
 import { areaById, gradeLabel } from '../../../core/curriculum';
 import type { LibraryResource } from '../../../core/resources';
 
 @Component({
+  imports: [DialogFocus, MaterialAccess],
   selector: 'app-resource-detail',
   templateUrl: './resource-detail.html',
   styleUrl: './resource-detail.scss',

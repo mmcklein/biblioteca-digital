@@ -105,7 +105,7 @@
             @for (res of myMaterials(); track res.id) {
               <tr>
                 <td>
-                  <b>{{ res.title }}</b><br />
+                  <b>{{ res.title }}</b><app-material-access [resource]="res" /><br />
                   <small class="muted">
                     📄 {{ res.fileName || (res.title + '.' + res.format.toLowerCase()) }} ·
                     {{ res.createdAt || 'Registrado' }}
@@ -291,14 +291,19 @@
 
 <!-- MODAL: SUBIR / EDITAR MATERIAL PROPIO -->
 @if (showUploadModal()) {
-  <div class="modal-overlay" (click)="$event.target === $event.currentTarget && showUploadModal.set(false)">
-    <div class="modal-dialog panel">
+  <div class="modal-overlay" (click)="$event.target === $event.currentTarget && !saving() && showUploadModal.set(false)">
+    <div class="modal-dialog panel" appDialogFocus>
       <header class="modal-header">
         <h3>{{ editingResource() ? 'Modificar Mi Material' : 'Subir Nuevo Material Educativo' }}</h3>
-        <button class="btn-close" type="button" (click)="showUploadModal.set(false)">✕</button>
+        <button class="btn-close" aria-label="Cerrar diálogo" type="button" [disabled]="saving()" (click)="showUploadModal.set(false)">✕</button>
       </header>
 
       <form (submit)="$event.preventDefault(); saveMyMaterial()" class="modal-form">
+        @if (fileError()) { <p class="form-error" role="alert">{{ fileError() }}</p> }
+        <fieldset [disabled]="saving()" style="border:0;padding:0;margin:0;min-width:0;display:grid;gap:1rem">
+        <app-material-picker [disabled]="saving()" (selected)="selectedFile = $event" />
+        <p>El formato se detecta al guardar el archivo. Al editar, conserva el archivo actual si no seleccionas otro.</p>
+
         <label>
           Título del material:
           <input
@@ -344,16 +349,7 @@
             </select>
           </label>
 
-          <label>
-            Formato de archivo:
-            <select class="field" [(ngModel)]="resourceForm.format" name="format">
-              <option value="PDF">PDF</option>
-              <option value="DOCX">DOCX (Word)</option>
-              <option value="PPT">PPT (PowerPoint)</option>
-              <option value="ePub">ePub</option>
-              <option value="MP4">MP4 (Video)</option>
-            </select>
-          </label>
+          <p>Formato: detectado automáticamente según el archivo seleccionado.</p>
         </div>
 
         @if (resourceForm.type === 'Video') {
@@ -368,17 +364,6 @@
             />
           </label>
         }
-
-        <label>
-          Nombre o archivo local asignado:
-          <input
-            type="text"
-            class="field"
-            [(ngModel)]="resourceForm.fileName"
-            name="fileName"
-            placeholder="archivo_documento.pdf"
-          />
-        </label>
 
         <label>
           Descripción pedagógica:
@@ -401,56 +386,14 @@
         </label>
 
         <div class="modal-actions">
-          <button type="button" class="btn" (click)="showUploadModal.set(false)">Cancelar</button>
+          <button type="button" class="btn" [disabled]="saving()" (click)="showUploadModal.set(false)">Cancelar</button>
           <button type="submit" class="btn primary">
             {{ editingResource() ? 'Guardar Cambios' : 'Subir Material' }}
           </button>
         </div>
-      </form>
-    </div>
-  </div>
-}
-
-<!-- MODAL: REEMPLAZAR ARCHIVO -->
-@if (showReplaceFileModal()) {
-  <div class="modal-overlay" (click)="$event.target === $event.currentTarget && showReplaceFileModal.set(false)">
-    <div class="modal-dialog panel">
-      <header class="modal-header">
-        <h3>Reemplazar Archivo</h3>
-        <button class="btn-close" type="button" (click)="showReplaceFileModal.set(false)">✕</button>
-      </header>
-
-      <div class="modal-form">
-        <p>
-          Vas a reemplazar el archivo de: <b>{{ replacingResource()?.title }}</b>.
-        </p>
-
-        <label>
-          Nuevo nombre de archivo:
-          <input
-            type="text"
-            class="field"
-            [(ngModel)]="newFileName"
-            placeholder="documento_actualizado_v2.pdf"
-          />
-        </label>
-
-        <label>
-          Formato:
-          <select class="field" [(ngModel)]="newFileFormat">
-            <option value="PDF">PDF</option>
-            <option value="DOCX">DOCX (Word)</option>
-            <option value="PPT">PPT (PowerPoint)</option>
-            <option value="ePub">ePub</option>
-            <option value="MP4">MP4 (Video)</option>
-          </select>
-        </label>
-
-        <div class="modal-actions">
-          <button type="button" class="btn" (click)="showReplaceFileModal.set(false)">Cancelar</button>
-          <button type="button" class="btn primary" (click)="confirmReplaceFile()">Confirmar Reemplazo</button>
-        </div>
-      </div>
+      @if (saving()) { <p role="status">Guardando archivo…</p> }
+</fieldset>
+</form>
     </div>
   </div>
 }
@@ -458,10 +401,10 @@
 <!-- MODAL: CREAR / EDITAR ACTIVIDAD -->
 @if (showActivityModal()) {
   <div class="modal-overlay" (click)="$event.target === $event.currentTarget && showActivityModal.set(false)">
-    <div class="modal-dialog panel">
+    <div class="modal-dialog panel" appDialogFocus>
       <header class="modal-header">
         <h3>{{ editingActivity() ? 'Modificar Actividad' : 'Diseñar Nueva Actividad Pedagógica' }}</h3>
-        <button class="btn-close" type="button" (click)="showActivityModal.set(false)">✕</button>
+        <button class="btn-close" aria-label="Cerrar diálogo" type="button" (click)="showActivityModal.set(false)">✕</button>
       </header>
 
       <form (submit)="$event.preventDefault(); saveMyActivity()" class="modal-form">
@@ -542,10 +485,10 @@
 <!-- MODAL: ASIGNAR ACTIVIDAD A ESTUDIANTES -->
 @if (showAssignModal()) {
   <div class="modal-overlay" (click)="$event.target === $event.currentTarget && showAssignModal.set(false)">
-    <div class="modal-dialog panel">
+    <div class="modal-dialog panel" appDialogFocus>
       <header class="modal-header">
         <h3>Asignar Actividad a Estudiantes</h3>
-        <button class="btn-close" type="button" (click)="showAssignModal.set(false)">✕</button>
+        <button class="btn-close" aria-label="Cerrar diálogo" type="button" (click)="showAssignModal.set(false)">✕</button>
       </header>
 
       <div class="modal-form">

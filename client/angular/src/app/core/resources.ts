@@ -1,5 +1,5 @@
 export type ResourceKind = 'Libro' | 'Guía' | 'Ficha' | 'Investigación' | 'Presentación' | 'Actividad' | 'Video';
-export type ResourceFormat = 'PDF' | 'DOCX' | 'PPT' | 'MP4' | 'ePub';
+export type ResourceFormat = 'PDF' | 'DOCX' | 'PPT' | 'MP4' | 'ePub' | 'PPTX' | 'TXT' | 'ODT' | 'MP3' | 'JPG' | 'PNG';
 export type DifficultyLevel = 'Básico' | 'Intermedio' | 'Avanzado';
 export type ResourceStatus = 'publicado' | 'retirado' | 'borrador';
 
@@ -23,6 +23,7 @@ export interface LibraryResource {
   steps?: string[];
   assignedGrades?: number[];
   fileName?: string;
+  fileId?: string;
 }
 
 interface RawSeed {

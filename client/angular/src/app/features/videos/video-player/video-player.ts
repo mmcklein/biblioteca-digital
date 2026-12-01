@@ -1,10 +1,12 @@
+import { DialogFocus } from '../../../shared/dialog-focus';
+import { MaterialAccess } from '../../../shared/material-access';
 import { Component, computed, input, output, signal } from '@angular/core';
 import { areaById, gradeLabel } from '../../../core/curriculum';
 import type { LibraryResource } from '../../../core/resources';
 
 @Component({
   selector: 'app-video-player',
-  imports: [],
+  imports: [DialogFocus, MaterialAccess],
   templateUrl: './video-player.html',
   styleUrl: './video-player.scss',
 })

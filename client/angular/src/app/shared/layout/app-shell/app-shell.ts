@@ -26,6 +26,7 @@ export class AppShell {
     { path: '/libros', label: 'Biblioteca digital', icon: '📑', ready: true },
     { path: '/videos', label: 'Videos educativos', icon: '▶️', ready: true },
     { path: '/actividades', label: 'Actividades', icon: '📝', ready: true },
+    { path: '/ayuda', label: 'Ayuda y manual', icon: '❔', ready: true },
     { path: '/comunidad', label: 'Comunidad educativa', icon: '👥', ready: false },
     { path: '/galeria', label: 'Galería institucional', icon: '🖼️', ready: false },
   ];

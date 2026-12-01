@@ -15,11 +15,13 @@ import { Perfil } from './features/perfil/perfil';
 import { Acerca } from './features/institucional/acerca/acerca';
 import { Inicio } from './features/institucional/inicio/inicio';
 import { Videos } from './features/videos/videos';
+import { Ayuda } from './features/ayuda/ayuda';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'inicio' },
   { path: 'inicio', component: Inicio },
   { path: 'acerca', component: Acerca },
+  { path: 'ayuda', component: Ayuda },
   { path: 'areas', component: Areas },
   { path: 'grados', component: Grados },
   { path: 'libros', component: Libros },

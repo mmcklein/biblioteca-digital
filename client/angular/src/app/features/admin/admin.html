@@ -268,7 +268,7 @@
           @for (res of allMaterials(); track res.id) {
             <tr>
               <td>
-                <b>{{ res.title }}</b><br />
+                <b>{{ res.title }}</b><app-material-access [resource]="res" /><br />
                 <small class="muted">{{ res.type }} · {{ res.format }} {{ res.duration ? '· ' + res.duration : '' }}</small>
               </td>
               <td>
@@ -391,7 +391,7 @@
     <div class="panel backup-banner">
       <div>
         <h3>Respaldo y Recuperación Offline</h3>
-        <p>Descarga la base de datos local en formato JSON estructurado para copias de seguridad en memorias USB.</p>
+        <p>Descarga las fichas del catálogo en JSON. Este respaldo no incluye los archivos adjuntos; descárgalos por separado.</p>
       </div>
       <button class="btn primary" type="button" (click)="downloadBackup()">⬇ Descargar Respaldo JSON</button>
     </div>
@@ -425,13 +425,19 @@
 <!-- MODAL DE USUARIO (Crear / Editar) -->
 @if (showUserModal()) {
   <div class="modal-overlay" (click)="$event.target === $event.currentTarget && showUserModal.set(false)">
-    <div class="modal-dialog panel">
+    <div class="modal-dialog panel" appDialogFocus>
       <header class="modal-header">
         <h3>{{ editingUser() ? 'Modificar Usuario' : 'Registrar Nuevo Usuario' }}</h3>
-        <button class="btn-close" type="button" (click)="showUserModal.set(false)">✕</button>
+        <button class="btn-close" aria-label="Cerrar diálogo" type="button" (click)="showUserModal.set(false)">✕</button>
       </header>
 
       <form (submit)="$event.preventDefault(); saveUser()" class="modal-form">
+        @if (userError) { <p role="alert" class="form-error">{{ userError }}</p> }
+        @if (!editingUser()) {
+          <label>Contraseña inicial (mínimo 8 caracteres)
+            <input class="field" type="password" name="newPassword" [(ngModel)]="newUserPassword" autocomplete="new-password" minlength="8" maxlength="128" required />
+          </label>
+        }
         @if (!editingUser()) {
           <label>
             Nombre de usuario (o DNI):
@@ -483,7 +489,7 @@
 
         <div class="modal-actions">
           <button type="button" class="btn" (click)="showUserModal.set(false)">Cancelar</button>
-          <button type="submit" class="btn primary">Guardar Usuario</button>
+          <button type="submit" class="btn primary" [disabled]="userSaving">{{ userSaving ? 'Guardando…' : 'Guardar Usuario' }}</button>
         </div>
       </form>
     </div>
@@ -492,14 +498,19 @@
 
 <!-- MODAL DE MATERIAL (Crear / Editar) -->
 @if (showMaterialModal()) {
-  <div class="modal-overlay" (click)="$event.target === $event.currentTarget && showMaterialModal.set(false)">
-    <div class="modal-dialog panel">
+  <div class="modal-overlay" (click)="$event.target === $event.currentTarget && !saving() && showMaterialModal.set(false)">
+    <div class="modal-dialog panel" appDialogFocus>
       <header class="modal-header">
         <h3>{{ editingMaterial() ? 'Editar Recurso del Catálogo' : 'Registrar Nuevo Recurso' }}</h3>
-        <button class="btn-close" type="button" (click)="showMaterialModal.set(false)">✕</button>
+        <button class="btn-close" aria-label="Cerrar diálogo" type="button" [disabled]="saving()" (click)="showMaterialModal.set(false)">✕</button>
       </header>
 
-      <form (submit)="$event.preventDefault(); saveMaterial()" class="modal-form">
+      <form (ngSubmit)="saveMaterial()" class="modal-form">
+        @if (fileError()) { <p class="form-error" role="alert">{{ fileError() }}</p> }
+        <fieldset [disabled]="saving()" style="border:0;padding:0;margin:0;min-width:0;display:grid;gap:1rem">
+        <app-material-picker [disabled]="saving()" (selected)="selectedFile = $event" />
+        <p>El formato se detecta al guardar el archivo. Al editar, conserva el archivo actual si no seleccionas otro.</p>
+
         <label>
           Título del material:
           <input type="text" class="field" [(ngModel)]="materialForm.title" name="title" required />
@@ -539,16 +550,7 @@
             </select>
           </label>
 
-          <label>
-            Formato:
-            <select class="field" [(ngModel)]="materialForm.format" name="format">
-              <option value="PDF">PDF</option>
-              <option value="DOCX">DOCX (Word)</option>
-              <option value="PPT">PPT (PowerPoint)</option>
-              <option value="ePub">ePub</option>
-              <option value="MP4">MP4 (Video)</option>
-            </select>
-          </label>
+          <p>Formato: detectado automáticamente según el archivo seleccionado.</p>
         </div>
 
         <label>
@@ -572,10 +574,12 @@
         </div>
 
         <div class="modal-actions">
-          <button type="button" class="btn" (click)="showMaterialModal.set(false)">Cancelar</button>
+          <button type="button" class="btn" [disabled]="saving()" (click)="showMaterialModal.set(false)">Cancelar</button>
           <button type="submit" class="btn primary">Guardar en Catálogo</button>
         </div>
-      </form>
+      @if (saving()) { <p role="status">Guardando archivo…</p> }
+</fieldset>
+</form>
     </div>
   </div>
 }
@@ -583,10 +587,10 @@
 <!-- MODAL DE ÁREA CURRICULAR -->
 @if (showAreaModal()) {
   <div class="modal-overlay" (click)="$event.target === $event.currentTarget && showAreaModal.set(false)">
-    <div class="modal-dialog panel">
+    <div class="modal-dialog panel" appDialogFocus>
       <header class="modal-header">
         <h3>Editar Área Curricular</h3>
-        <button class="btn-close" type="button" (click)="showAreaModal.set(false)">✕</button>
+        <button class="btn-close" aria-label="Cerrar diálogo" type="button" (click)="showAreaModal.set(false)">✕</button>
       </header>
 
       <form (submit)="$event.preventDefault(); saveArea()" class="modal-form">

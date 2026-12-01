@@ -1,0 +1,75 @@
+<header class="help-heading">
+  <div><span class="eyebrow">Biblioteca Digital · I.E. Micaela Bastidas Puyucahua</span>
+    <h1><span aria-hidden="true">?</span> Ayuda y manual de usuario</h1>
+    <p>Aprende a consultar y compartir materiales. Esta ayuda está incluida en la aplicación y funciona sin Internet.</p>
+  </div>
+  <button class="btn print-help" type="button" (click)="print()">Imprimir / guardar PDF</button>
+</header>
+
+<nav class="help-index" aria-label="Índice del manual">
+  <a href="/ayuda#acceso">1. Ingresar</a><a href="/ayuda#buscar">2. Buscar y descargar</a>
+  <a href="/ayuda#subir">3. Subir materiales</a><a href="/ayuda#gestionar">4. Gestionar</a>
+  <a href="/ayuda#datos">5. Cuidar los archivos</a><a href="/ayuda#problemas">6. Resolver problemas</a>
+</nav>
+
+<section id="acceso" class="help-section">
+  <h2>1. Ingresar a la biblioteca</h2>
+  <ol><li>Selecciona <strong>Acceder</strong> en la parte superior.</li>
+    <li>Escribe el usuario y la contraseña que te entregó el administrador.</li>
+    <li>Pulsa <strong>Ingresar al sistema</strong>. Verás las opciones correspondientes a tu rol.</li></ol>
+  <p>Usa <strong>Mostrar contraseña</strong> para revisar lo escrito. Si no puedes ingresar, comprueba las mayúsculas y consulta al administrador si tu cuenta está activa.</p>
+  <p><strong>Estudiantes y familias:</strong> consultan materiales. <strong>Docentes:</strong> suben y gestionan sus materiales. <strong>Administradores:</strong> gestionan usuarios y el catálogo.</p>
+  <a routerLink="/login">Ir al acceso →</a>
+</section>
+
+<section id="buscar" class="help-section">
+  <h2>2. Buscar, consultar y descargar</h2>
+  <ol><li>Abre <strong>Biblioteca digital</strong>, <strong>Áreas académicas</strong> o <strong>Por grado</strong>.</li>
+    <li>Escribe una palabra del título o aplica los filtros de área, grado, tipo y formato.</li>
+    <li>Pulsa <strong>Buscar</strong> y después <strong>Ver detalle</strong> en el material elegido.</li>
+    <li>Si tiene un adjunto, pulsa <strong>Descargar archivo</strong> y ábrelo con una aplicación compatible.</li></ol>
+  <p>Para empezar otra búsqueda, usa <strong>Limpiar filtros</strong>. Los videos se encuentran en <strong>Videos educativos</strong>; las fichas y actividades, en <strong>Actividades</strong>.</p>
+  <p>Algunos títulos iniciales son de demostración: una ficha sin adjunto no permite descargar un libro.</p>
+  <a routerLink="/libros">Abrir la biblioteca →</a>
+</section>
+
+<section id="subir" class="help-section">
+  <h2>3. Subir un libro u otro material</h2>
+  <ol><li>Ingresa como docente o administrador.</li>
+    <li>Como docente, abre <strong>Panel Docente → Subir Nuevo Material</strong>. Como administrador, abre <strong>Administración → Registrar nuevo material</strong>.</li>
+    <li>En <strong>Archivo del material</strong>, pulsa el selector. Se abrirá la ventana de archivos de tu computadora.</li>
+    <li>Busca el archivo en <strong>Descargas</strong>, <strong>Documentos</strong>, una memoria USB u otra carpeta y selecciónalo.</li>
+    <li>Completa título, descripción, área, grado y tipo de recurso. El formato se detecta desde el archivo.</li>
+    <li>Guarda y espera la confirmación. Busca el título en el catálogo y comprueba su descarga.</li></ol>
+  <div class="help-note"><strong>Formatos admitidos:</strong> PDF, DOCX, PPT, PPTX, EPUB, TXT, ODT, MP4, MP3, JPG/JPEG y PNG.<br>
+    <strong>Tamaño máximo por archivo:</strong> 100 MiB (104 857 600 bytes), mostrado como 100 MB en el selector. No se aceptan archivos vacíos.</div>
+  <p>Comparte únicamente materiales autorizados. Cambiar el nombre de un archivo a «.pdf» no lo convierte en PDF; usa el formato original o expórtalo desde su aplicación.</p>
+</section>
+
+<section id="gestionar" class="help-section">
+  <h2>4. Editar y organizar los materiales</h2>
+  <p>Abre tu panel y localiza el recurso para editar su título, descripción, clasificación o archivo. Al editar, si no eliges un nuevo archivo, se conserva el adjunto actual.</p>
+  <p>Los docentes gestionan sus propios materiales. El administrador puede administrar el catálogo general y cambiar el estado de publicación. Un material <strong>retirado</strong> deja de aparecer en el catálogo público.</p>
+  <p>Revisa el título antes de confirmar una eliminación: retirar un material y eliminarlo son acciones diferentes.</p>
+</section>
+
+<section id="datos" class="help-section">
+  <h2>5. Funcionamiento local y cuidado de los archivos</h2>
+  <p>Los materiales cargados permanecen en el equipo donde los guardaste. En la aplicación instalada puedes consultarlos sin Internet y después de reiniciar.</p>
+  <div class="help-note"><strong>Para llevar materiales a otra computadora:</strong> conserva una copia de los archivos originales en una memoria USB y cárgalos allí. El instalador no incluye automáticamente tus libros.</div>
+  <p>La sincronización por Internet todavía no está disponible. El respaldo JSON del panel conserva datos del catálogo, pero <strong>no incluye los archivos adjuntos</strong>. Guarda también los originales.</p>
+  <p>No borres los datos de la aplicación ni del navegador si deseas conservar los materiales. Las versiones del navegador y del instalador tienen almacenamientos separados.</p>
+</section>
+
+<section id="problemas" class="help-section">
+  <h2>6. Preguntas frecuentes</h2>
+  <details><summary>¿No se abre la ventana para seleccionar archivos?</summary><p>Pulsa directamente el selector dentro de «Archivo del material». Funciona tanto en Windows como en Linux. Si no responde, cierra y vuelve a abrir la aplicación; comprueba que estás usando el instalador actualizado. Conserva tus archivos originales y solicita ayuda al responsable del proyecto si continúa.</p></details>
+  <details><summary>El archivo supera el límite o su formato no está admitido</summary><p>Elige un archivo de hasta 100 MiB en uno de los formatos indicados. Comprime o divide el documento con una herramienta apropiada; no basta con cambiar su extensión.</p></details>
+  <details><summary>El contenido no coincide con la extensión</summary><p>El archivo puede estar dañado o tener una extensión incorrecta. Ábrelo con su aplicación original y vuelve a exportarlo. Selecciona la nueva copia.</p></details>
+  <details><summary>No encuentro el material que acabo de subir</summary><p>Limpia los filtros y busca su título. Revisa que esté publicado y que estés en la sección correcta: documentos, videos o actividades. Comprueba también que utilizas el mismo equipo y la misma versión de la aplicación donde lo cargaste.</p></details>
+  <details><summary>No se puede descargar o el archivo no está disponible</summary><p>Una ficha de demostración puede no tener adjunto. Si el archivo era real, vuelve a adjuntarlo desde su copia original con una cuenta autorizada. No se descarga automáticamente desde otra computadora.</p></details>
+  <details><summary>No se pudo guardar: espacio o permisos</summary><p>Comprueba que el disco tiene espacio libre y que la aplicación puede guardar datos. Cierra otras ventanas de la biblioteca y vuelve a intentarlo. Conserva el original hasta verificar la descarga.</p></details>
+  <details><summary>¿Cómo utilizo la biblioteca con el teclado?</summary><p>Usa Tab y Mayús + Tab para recorrer los controles. Activa botones y enlaces con Enter. Dentro de un diálogo, Escape lo cierra cuando no hay una operación de guardado en curso. En la aplicación de escritorio, F1 abre este manual.</p></details>
+  <details><summary>¿A quién pido ayuda?</summary><p>Consulta al docente o administrador encargado de la biblioteca. Indica la pantalla, los pasos, el nombre y tamaño del archivo y el mensaje de error. Nunca compartas tu contraseña.</p></details>
+</section>
+<p class="help-version">Manual de la edición local académica · Versión 1.0.1</p>

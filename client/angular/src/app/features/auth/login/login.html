@@ -8,59 +8,49 @@
     </div>
 
     @if (errorMessage) {
-      <div class="alert-error" role="alert">
+      <div id="login-error" class="alert-error" role="alert">
         ⚠️ {{ errorMessage }}
       </div>
     }
 
     <form class="login-form" (submit)="$event.preventDefault(); onLoginSubmit()">
       <label for="username">
-        Nombre de usuario o DNI:
+        Nombre de usuario:
         <input
           id="username"
           type="text"
           class="field"
           [(ngModel)]="usernameInput"
           name="username"
-          placeholder="Ejemplo: admin, prof.carlos, estudiante.juan"
+          placeholder="Ej.: prof.carlos"
+          autocomplete="username"
+          maxlength="40"
+          [attr.aria-invalid]="errorMessage ? true : null"
+          aria-describedby="login-error"
           required
         />
       </label>
 
-      <button type="submit" class="btn primary submit-btn">
-        Ingresar al sistema
+      <label for="password">Contraseña:
+        <input id="password" class="field" [type]="showPassword ? 'text' : 'password'"
+          [(ngModel)]="passwordInput" name="password" placeholder="••••••••"
+          autocomplete="current-password" required maxlength="128" aria-describedby="login-error" />
+      </label>
+      <button class="btn" type="button" (click)="showPassword = !showPassword" [attr.aria-pressed]="showPassword">
+        {{ showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña' }}
+      </button>
+      <button type="submit" class="btn primary submit-btn" [disabled]="busy">
+        {{ busy ? 'Verificando…' : 'Ingresar al sistema' }}
       </button>
     </form>
 
-    <div class="divider">
-      <span>O ingresa con un perfil de prueba</span>
-    </div>
-
-    <div class="quick-profiles">
-      @for (user of auth.users(); track user.id) {
-        <button
-          type="button"
-          class="profile-chip"
-          [class.active-current]="auth.currentUser()?.id === user.id"
-          [disabled]="!user.active"
-          (click)="selectProfile(user)"
-        >
-          <div class="chip-avatar">
-            @switch (user.role) {
-              @case ('ADMINISTRADOR') { ⚙️ }
-              @case ('DOCENTE') { 🧑‍🏫 }
-              @case ('ESTUDIANTE') { 🎓 }
-              @case ('PADRE_FAMILIA') { 👨‍👩‍👧 }
-            }
-          </div>
-          <div class="chip-info">
-            <b>{{ user.name }}</b>
-            <small>{{ roleLabels[user.role] }} (&#64;{{ user.username }})</small>
-          </div>
-          <span class="chip-arrow">→</span>
-        </button>
-      }
-    </div>
+    <details class="demo-help">
+      <summary>Cuentas para la presentación académica</summary>
+      <p>Administrador: <b>admin</b> · Contraseña: <b>admin123</b></p>
+      <p>Docente: <b>prof.carlos</b> · Contraseña: <b>Biblioteca123</b></p>
+      <p>Estudiante: <b>estudiante.juan</b> · Contraseña: <b>Biblioteca123</b></p>
+      <p>Estas cuentas son locales de demostración. Los usuarios nuevos tienen la contraseña asignada por el administrador.</p>
+    </details>
 
     <div class="card-footer">
       <p>«{{ institution.motto }}»</p>

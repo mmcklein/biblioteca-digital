@@ -1,3 +1,5 @@
+import { DialogFocus } from '../../../shared/dialog-focus';
+import { MaterialAccess } from '../../../shared/material-access';
 import { Component, computed, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { areaById, gradeLabel } from '../../../core/curriculum';
@@ -5,7 +7,7 @@ import type { LibraryResource } from '../../../core/resources';
 
 @Component({
   selector: 'app-activity-detail',
-  imports: [FormsModule],
+  imports: [DialogFocus, FormsModule, MaterialAccess],
   templateUrl: './activity-detail.html',
   styleUrl: './activity-detail.scss',
 })

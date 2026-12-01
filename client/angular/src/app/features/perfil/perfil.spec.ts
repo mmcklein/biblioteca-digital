@@ -21,7 +21,7 @@ describe('Perfil Component', () => {
     });
 
     const auth = TestBed.inject(AuthService);
-    auth.loginWithUsername('estudiante.juan');
+    auth.loginAs(auth.users().find(user => user.username === 'estudiante.juan')!);
 
     const fixture = TestBed.createComponent(Perfil);
     fixture.detectChanges();

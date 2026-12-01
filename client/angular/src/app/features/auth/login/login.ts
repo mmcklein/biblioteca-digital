@@ -19,26 +19,23 @@ export class Login {
   protected readonly roleLabels = ROLE_LABELS;
 
   protected usernameInput = '';
+  protected passwordInput = '';
+  protected showPassword = false;
+  protected busy = false;
   protected errorMessage = '';
 
-  protected onLoginSubmit(): void {
+  protected async onLoginSubmit(): Promise<void> {
+    if (this.busy) return;
     this.errorMessage = '';
-    const success = this.auth.loginWithUsername(this.usernameInput);
-    if (success) {
-      this.navigatePostLogin();
-    } else {
-      this.errorMessage = 'Usuario no encontrado o cuenta desactivada. Verifica el nombre ingresado.';
+    if (!this.usernameInput.trim() || !this.passwordInput) {
+      this.errorMessage = 'Escribe tu usuario y contraseña.'; return;
     }
-  }
-
-  protected selectProfile(user: User): void {
-    this.errorMessage = '';
-    const success = this.auth.loginAs(user);
-    if (success) {
-      this.navigatePostLogin();
-    } else {
-      this.errorMessage = 'Esta cuenta se encuentra inactiva.';
-    }
+    this.busy = true;
+    try {
+      if (await this.auth.login(this.usernameInput, this.passwordInput)) this.navigatePostLogin();
+      else this.errorMessage = 'Usuario o contraseña incorrectos, o cuenta desactivada. Revisa tus datos.';
+    } catch { this.errorMessage = 'No se pudo iniciar sesión. Revisa que el navegador permita guardar datos locales.'; }
+    finally { this.busy = false; }
   }
 
   private navigatePostLogin(): void {

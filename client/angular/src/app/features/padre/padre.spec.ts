@@ -12,7 +12,7 @@ describe('Padre Component', () => {
     });
 
     const auth = TestBed.inject(AuthService);
-    auth.loginWithUsername('padre.rosa');
+    auth.loginAs(auth.users().find(user => user.username === 'padre.rosa')!);
 
     const fixture = TestBed.createComponent(Padre);
     expect(fixture.componentInstance).toBeTruthy();
@@ -26,7 +26,7 @@ describe('Padre Component', () => {
     });
 
     const auth = TestBed.inject(AuthService);
-    auth.loginWithUsername('padre.rosa');
+    auth.loginAs(auth.users().find(user => user.username === 'padre.rosa')!);
 
     const fixture = TestBed.createComponent(Padre);
     fixture.detectChanges();

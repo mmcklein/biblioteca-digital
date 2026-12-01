@@ -1,5 +1,5 @@
 <div class="overlay" (click)="onBackdrop($event)">
-  <div class="modal" role="dialog" aria-modal="true" [attr.aria-labelledby]="'activity-' + resource().id">
+  <div class="modal" appDialogFocus role="dialog" aria-modal="true" [attr.aria-labelledby]="'activity-' + resource().id">
     <header class="modal-header">
       <div class="title-wrap">
         <span class="badge-type">📝 ACTIVIDAD PEDAGÓGICA</span>
@@ -7,6 +7,7 @@
       </div>
       <button class="close-btn" type="button" (click)="closed.emit()" aria-label="Cerrar actividad">✕</button>
     </header>
+<app-material-access [resource]="resource()" />
 
     <div class="meta-row">
       <span class="pill area-pill" [style.border-color]="area()?.color">
@@ -69,14 +70,7 @@
         {{ completed() ? '✓ Actividad completada' : 'Marcar como finalizada' }}
       </button>
 
-      <button
-        class="btn"
-        type="button"
-        (click)="markDownloaded()"
-        [disabled]="downloaded()"
-      >
-        {{ downloaded() ? '✓ Ficha guardada en equipo' : '⬇ Descargar ficha para imprimir / resolver' }}
-      </button>
+      
     </div>
 
     <p class="offline-note">

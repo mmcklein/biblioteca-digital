@@ -18,7 +18,7 @@ describe('authGuard', () => {
 
     const auth = TestBed.inject(AuthService);
     // Iniciar sesión con un usuario activo (ej. estudiante)
-    auth.loginWithUsername('estudiante.juan');
+    auth.loginAs(auth.users().find(user => user.username === 'estudiante.juan')!);
 
     const result = TestBed.runInInjectionContext(() => authGuard({} as any, {} as any));
     expect(result).toBe(true);

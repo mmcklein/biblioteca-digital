@@ -5,19 +5,17 @@
  * Aplicación de escritorio offline-first para la gestión y consulta de materiales educativos
  */
 
-const { app, BrowserWindow, ipcMain, shell, Menu } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, Menu, dialog } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const http = require('node:http');
-const express = require('express');
+const express = require('./vendor-express.cjs');
 const dbService = require('./services/db.service');
 
 const isDev = process.env.ELECTRON_IS_DEV === '1' || process.argv.includes('--dev');
 
 // Rutas compatibles tanto en desarrollo como empaquetado (.exe)
-const ROOT_DIR = app.isPackaged
-  ? path.join(process.resourcesPath, 'app')
-  : path.resolve(__dirname, '../../');
+const ROOT_DIR = app.getAppPath();
 
 const STORAGE_ROOT = dbService.storagePath;
 
@@ -63,7 +61,8 @@ function startLocalServer() {
     });
 
     const server = http.createServer(serverApp);
-    server.listen(0, '127.0.0.1', () => {
+    // A stable origin preserves localStorage and IndexedDB between launches.
+    server.listen(47831, '127.0.0.1', () => {
       const addr = server.address();
       localServerPort = addr.port;
       console.log(`[Electron] Servidor local offline activo en http://127.0.0.1:${localServerPort}`);
@@ -87,7 +86,7 @@ function createMainWindow() {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: false,
+      sandbox: true,
     },
     show: false,
   });
@@ -177,6 +176,11 @@ function setupAppMenu() {
       label: 'Ayuda',
       submenu: [
         {
+          label: 'Manual de usuario',
+          accelerator: 'F1',
+          click: () => { if (mainWindow) mainWindow.loadURL(`http://127.0.0.1:${localServerPort}/ayuda`); },
+        },
+        {
           label: 'Acerca de Biblioteca Digital',
           click: () => {
             if (mainWindow) {
@@ -242,7 +246,13 @@ function registerIpcHandlers() {
   });
 }
 
-app.whenReady().then(async () => {
+const ownsInstance = app.requestSingleInstanceLock();
+if (!ownsInstance) app.quit();
+app.on('second-instance', () => {
+  if (mainWindow) { if (mainWindow.isMinimized()) mainWindow.restore(); mainWindow.focus(); }
+});
+
+if (ownsInstance) app.whenReady().then(async () => {
   try {
     localServer = await startLocalServer();
     registerIpcHandlers();
@@ -255,6 +265,9 @@ app.whenReady().then(async () => {
     });
   } catch (error) {
     console.error('[Electron] Error crítico al inicializar aplicación:', error);
+    dialog.showErrorBox('No se pudo iniciar Biblioteca Digital',
+      error.code === 'EADDRINUSE' ? 'El puerto local 47831 está ocupado. Cierra la otra instancia e inténtalo de nuevo.' : String(error.message));
+    app.quit();
   }
 });
 

@@ -1,3 +1,6 @@
+import { DialogFocus } from '../../shared/dialog-focus';
+import { MaterialPicker } from '../../shared/material-picker';
+import { MaterialAccess } from '../../shared/material-access';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../core/auth/auth.service';
@@ -11,11 +14,15 @@ type AdminTab = 'resumen' | 'usuarios' | 'materiales' | 'actividades' | 'areas' 
 
 @Component({
   selector: 'app-admin',
-  imports: [FormsModule],
+  imports: [DialogFocus, FormsModule, MaterialPicker, MaterialAccess],
   templateUrl: './admin.html',
   styleUrl: './admin.scss',
 })
 export class Admin {
+  protected selectedFile: File | null = null;
+  protected readonly saving = signal(false);
+  protected readonly fileError = signal('');
+
   protected readonly auth = inject(AuthService);
   protected readonly catalog = inject(CatalogService);
 
@@ -40,6 +47,9 @@ export class Admin {
   // --- Modales y Formularios ---
   protected showUserModal = signal(false);
   protected editingUser = signal<User | null>(null);
+  protected newUserPassword = '';
+  protected userSaving = false;
+  protected userError = '';
   protected userForm = {
     username: '',
     name: '',
@@ -110,6 +120,7 @@ export class Admin {
 
   // --- Acciones de Usuarios ---
   protected openNewUserModal(): void {
+    this.newUserPassword = ''; this.userError = '';
     this.editingUser.set(null);
     this.userForm = {
       username: '',
@@ -135,7 +146,9 @@ export class Admin {
     this.showUserModal.set(true);
   }
 
-  protected saveUser(): void {
+  protected async saveUser(): Promise<void> {
+    if (this.userSaving) return;
+    this.userSaving = true; this.userError = '';
     try {
       if (this.editingUser()) {
         this.auth.updateUser(this.editingUser()!.id, {
@@ -147,20 +160,20 @@ export class Admin {
         });
         this.showAlert(`Usuario "${this.userForm.name}" actualizado con éxito.`);
       } else {
-        this.auth.createUser({
+        await this.auth.createUserWithPassword({
           username: this.userForm.username,
           name: this.userForm.name,
           role: this.userForm.role,
           email: this.userForm.email,
           areaId: this.userForm.role === 'DOCENTE' ? this.userForm.areaId : undefined,
           grade: this.userForm.role === 'ESTUDIANTE' ? this.userForm.grade : undefined,
-        });
+        }, this.newUserPassword);
         this.showAlert(`Usuario "${this.userForm.username}" registrado exitosamente.`);
       }
       this.showUserModal.set(false);
     } catch (err: any) {
-      alert(err.message || 'Error al guardar usuario');
-    }
+      this.userError = err.message || 'Error al guardar usuario';
+    } finally { this.userSaving = false; }
   }
 
   protected toggleUserStatus(user: User): void {
@@ -175,6 +188,7 @@ export class Admin {
 
   // --- Acciones de Materiales ---
   protected openNewMaterialModal(): void {
+    this.selectedFile = null; this.fileError.set('');
     this.editingMaterial.set(null);
     this.materialForm = {
       title: '',
@@ -192,6 +206,7 @@ export class Admin {
   }
 
   protected editMaterial(resource: LibraryResource): void {
+    this.selectedFile = null; this.fileError.set('');
     this.editingMaterial.set(resource);
     this.materialForm = {
       title: resource.title,
@@ -208,43 +223,21 @@ export class Admin {
     this.showMaterialModal.set(true);
   }
 
-  protected saveMaterial(): void {
-    if (!this.materialForm.title.trim()) {
-      alert('Por favor indica el título del material.');
-      return;
-    }
-
-    if (this.editingMaterial()) {
-      this.catalog.updateResource(this.editingMaterial()!.id, {
-        title: this.materialForm.title.trim(),
+  protected async saveMaterial(): Promise<void> {
+    if (this.saving()) return;
+    this.saving.set(true); this.fileError.set('');
+    try {
+      await this.catalog.saveMaterialWithFile({
+        ...this.materialForm,
         areaId: Number(this.materialForm.areaId),
         grade: Number(this.materialForm.grade) as 1 | 2 | 3 | 4 | 5,
-        format: this.materialForm.format,
-        type: this.materialForm.type,
-        description: this.materialForm.description.trim(),
-        author: this.materialForm.author.trim(),
+        author: this.materialForm.author.trim() || this.auth.currentUser()!.name,
         featured: this.materialForm.featured,
-        duration: this.materialForm.duration.trim() || undefined,
-        status: this.materialForm.status,
-      }, this.auth.currentUser()?.name ?? 'Administrador');
-      this.showAlert(`Material "${this.materialForm.title}" actualizado.`);
-    } else {
-      this.catalog.createResource({
-        title: this.materialForm.title.trim(),
-        areaId: Number(this.materialForm.areaId),
-        grade: Number(this.materialForm.grade) as 1 | 2 | 3 | 4 | 5,
-        format: this.materialForm.format,
-        type: this.materialForm.type,
-        description: this.materialForm.description.trim(),
-        author: this.materialForm.author.trim() || (this.auth.currentUser()?.name ?? 'Equipo Pedagógico'),
-        featured: this.materialForm.featured,
-        duration: this.materialForm.duration.trim() || undefined,
-        status: this.materialForm.status,
-      }, this.auth.currentUser()?.name ?? 'Administrador');
-      this.showAlert(`Nuevo material "${this.materialForm.title}" registrado en el catálogo.`);
-    }
-
-    this.showMaterialModal.set(false);
+      }, this.selectedFile, this.editingMaterial()?.id);
+      this.showMaterialModal.set(false);
+      this.showAlert('Material y archivo guardados en este equipo.');
+    } catch (error) { this.fileError.set((error as Error).message); }
+    finally { this.saving.set(false); }
   }
 
   protected toggleMaterialStatus(resource: LibraryResource): void {

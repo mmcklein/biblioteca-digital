@@ -12,7 +12,7 @@ describe('Estudiante Component', () => {
     });
 
     const auth = TestBed.inject(AuthService);
-    auth.loginWithUsername('estudiante.juan');
+    auth.loginAs(auth.users().find(user => user.username === 'estudiante.juan')!);
 
     const fixture = TestBed.createComponent(Estudiante);
     expect(fixture.componentInstance).toBeTruthy();
@@ -26,7 +26,7 @@ describe('Estudiante Component', () => {
     });
 
     const auth = TestBed.inject(AuthService);
-    auth.loginWithUsername('estudiante.juan'); // Juan tiene grade = 3
+    auth.loginAs(auth.users().find(user => user.username === 'estudiante.juan')!); // Juan tiene grade = 3
 
     const fixture = TestBed.createComponent(Estudiante);
     fixture.detectChanges();

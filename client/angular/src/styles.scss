@@ -126,3 +126,16 @@ input:disabled {
   color: var(--wine);
   margin: 0 0 8px;
 }
+
+/* Criterios IHC: foco visible, errores en texto y controles legibles. */
+:where(button, a, input, select, textarea):focus-visible { outline: 3px solid #155c99; outline-offset: 3px; }
+input::placeholder, textarea::placeholder { color: #716b70; opacity: 1; }
+.form-error { color: #891128; background: #fff0f1; padding: .8rem; border-left: 4px solid #891128; }
+button, input, select { min-height: 32px; }
+@media print {
+  body:has(app-ayuda) { background: white !important; }
+  body:has(app-ayuda) .sidebar, body:has(app-ayuda) .topbar, body:has(app-ayuda) .footer { display:none !important; }
+  body:has(app-ayuda) .app, body:has(app-ayuda) .main { display:block !important; margin:0 !important; min-height:0 !important; }
+  body:has(app-ayuda) .content { padding:0 !important; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }

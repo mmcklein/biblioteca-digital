@@ -1,6 +1,6 @@
 {
   "name": "biblioteca-digital",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Aplicación de escritorio offline-first para contenido educativo",
   "main": "client/electron/main.js",
@@ -8,11 +8,12 @@
   "scripts": {
     "start": "npm run start --workspace=client/angular",
     "dev": "npm run start --workspace=client/angular",
-    "build": "npm run build --workspace=client/angular",
+    "build": "npm run build --workspace=client/angular && node build-desktop.cjs",
     "test": "npm run test --workspace=client/angular -- --watch=false",
     "desktop": "electron .",
     "desktop:dev": "ELECTRON_IS_DEV=1 electron .",
-    "dist:win": "npm run build && electron-builder --win"
+    "dist:win": "npm run build && electron-builder --win",
+    "dist:linux": "npm run build && electron-builder --linux deb"
   },
   "workspaces": [
     "client/angular",
@@ -20,7 +21,10 @@
     "server"
   ],
   "devDependencies": {
-    "electron": "^24.2.0"
+    "electron": "45.2.3",
+    "electron-builder": "26.18.0",
+    "express": "5.1.0",
+    "esbuild": "^0.28.1"
   },
   "build": {
     "appId": "pe.edu.bastidas.bibliotecadigital",
@@ -31,22 +35,12 @@
     "files": [
       "client/electron/**/*",
       "client/angular/dist/angular/browser/**/*",
-      "database/local-sqlite/biblioteca.db",
       "database/local-sqlite/schema.sql",
       "database/local-sqlite/seeds.sql",
-      "storage/**/*",
       "package.json"
     ],
-    "extraResources": [
-      {
-        "from": "database/local-sqlite/biblioteca.db",
-        "to": "database/biblioteca.db"
-      },
-      {
-        "from": "storage",
-        "to": "storage"
-      }
-    ],
+    "electronVersion": "45.2.3",
+    "linux": { "target": ["deb"], "category": "Education", "maintainer": "Equipo Biblioteca Digital" },
     "win": {
       "target": [
         {

@@ -1,3 +1,6 @@
+import { DialogFocus } from '../../shared/dialog-focus';
+import { MaterialPicker } from '../../shared/material-picker';
+import { MaterialAccess } from '../../shared/material-access';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../core/auth/auth.service';
@@ -23,11 +26,15 @@ type DocenteTab = 'materiales' | 'actividades' | 'catalogo';
 
 @Component({
   selector: 'app-docente',
-  imports: [FormsModule],
+  imports: [DialogFocus, FormsModule, MaterialPicker, MaterialAccess],
   templateUrl: './docente.html',
   styleUrl: './docente.scss',
 })
 export class Docente {
+  protected selectedFile: File | null = null;
+  protected readonly saving = signal(false);
+  protected readonly fileError = signal('');
+
   protected readonly auth = inject(AuthService);
   protected readonly catalog = inject(CatalogService);
 
@@ -121,7 +128,7 @@ export class Docente {
     const area = this.catalogAreaFilter();
 
     return this.catalog.allResourcesList().filter((res) => {
-      if (res.status === 'retirado') return false;
+      if (res.status !== 'publicado') return false;
       const matchQuery = !q || res.title.toLowerCase().includes(q) || res.author.toLowerCase().includes(q);
       const matchArea = !area || String(res.areaId) === area;
       return matchQuery && matchArea;
@@ -135,6 +142,7 @@ export class Docente {
 
   // --- Subir / Editar Material Propio ---
   protected openUploadModal(): void {
+    this.selectedFile = null; this.fileError.set('');
     this.editingResource.set(null);
     const defaultArea = this.currentTeacher()?.areaId ?? 0;
     this.resourceForm = {
@@ -152,6 +160,7 @@ export class Docente {
   }
 
   protected editMyMaterial(res: LibraryResource): void {
+    this.selectedFile = null; this.fileError.set('');
     this.editingResource.set(res);
     this.resourceForm = {
       title: res.title,
@@ -167,57 +176,21 @@ export class Docente {
     this.showUploadModal.set(true);
   }
 
-  protected saveMyMaterial(): void {
-    const teacher = this.currentTeacher();
-    if (!teacher) return;
-
-    if (!this.resourceForm.title.trim()) {
-      alert('Por favor especifica un título para el material.');
-      return;
-    }
-
+  protected async saveMyMaterial(): Promise<void> {
+    if (this.saving()) return;
+    this.saving.set(true); this.fileError.set('');
     try {
-      if (this.editingResource()) {
-        this.catalog.updateTeacherResource(
-          this.editingResource()!.id,
-          {
-            title: this.resourceForm.title.trim(),
-            areaId: Number(this.resourceForm.areaId),
-            grade: Number(this.resourceForm.grade) as 1 | 2 | 3 | 4 | 5,
-            format: this.resourceForm.format,
-            type: this.resourceForm.type,
-            description: this.resourceForm.description.trim(),
-            duration: this.resourceForm.duration.trim() || undefined,
-            status: this.resourceForm.status,
-            fileName: this.resourceForm.fileName.trim() || undefined,
-          },
-          teacher,
-        );
-        this.showAlert(`Material "${this.resourceForm.title}" modificado exitosamente.`);
-      } else {
-        this.catalog.createTeacherResource(
-          {
-            title: this.resourceForm.title.trim(),
-            areaId: Number(this.resourceForm.areaId),
-            grade: Number(this.resourceForm.grade) as 1 | 2 | 3 | 4 | 5,
-            format: this.resourceForm.format,
-            type: this.resourceForm.type,
-            description: this.resourceForm.description.trim(),
-            duration: this.resourceForm.duration.trim() || undefined,
-            status: this.resourceForm.status,
-            fileName: this.resourceForm.fileName.trim() || undefined,
-            author: teacher.name,
-            featured: false,
-          },
-          teacher,
-        );
-        this.showAlert(`Nuevo material subido e integrado a tu colección.`);
-      }
-
+      await this.catalog.saveMaterialWithFile({
+        ...this.resourceForm,
+        areaId: Number(this.resourceForm.areaId),
+        grade: Number(this.resourceForm.grade) as 1 | 2 | 3 | 4 | 5,
+        author: this.auth.currentUser()!.name,
+        featured: this.editingResource()?.featured ?? false,
+      }, this.selectedFile, this.editingResource()?.id);
       this.showUploadModal.set(false);
-    } catch (err: any) {
-      alert(err.message || 'Error al guardar');
-    }
+      this.showAlert('Material y archivo guardados en este equipo.');
+    } catch (error) { this.fileError.set((error as Error).message); }
+    finally { this.saving.set(false); }
   }
 
   protected toggleMyMaterialStatus(res: LibraryResource): void {
@@ -249,24 +222,7 @@ export class Docente {
 
   // --- Reemplazar Archivo ---
   protected openReplaceFileModal(res: LibraryResource): void {
-    this.replacingResource.set(res);
-    this.newFileName = `nuevo_${res.fileName || 'archivo'}`;
-    this.newFileFormat = res.format;
-    this.showReplaceFileModal.set(true);
-  }
-
-  protected confirmReplaceFile(): void {
-    const teacher = this.currentTeacher();
-    const res = this.replacingResource();
-    if (!teacher || !res) return;
-
-    try {
-      this.catalog.replaceTeacherFile(res.id, this.newFileName.trim(), this.newFileFormat, teacher);
-      this.showAlert(`Archivo de "${res.title}" reemplazado exitosamente.`);
-      this.showReplaceFileModal.set(false);
-    } catch (err: any) {
-      alert(err.message || 'Error al reemplazar');
-    }
+    this.editMyMaterial(res);
   }
 
   // --- Actividades Educativas ---

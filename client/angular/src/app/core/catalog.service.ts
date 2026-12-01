@@ -1,3 +1,5 @@
+import { MaterialFilesService } from './material-files.service';
+import { AuthService } from './auth/auth.service';
 import { isPlatformBrowser } from '@angular/common';
 import { computed, inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
 import {
@@ -72,6 +74,36 @@ const AUDIT_KEY = 'bastidas_audit_logs';
 
 @Injectable({ providedIn: 'root' })
 export class CatalogService {
+  private readonly files = inject(MaterialFilesService);
+  private readonly auth = inject(AuthService);
+
+  async saveMaterialWithFile(data: Omit<LibraryResource, 'id'>, file: File | null, id?: number): Promise<void> {
+    const user = this.auth.currentUser();
+    if (!user || (!this.auth.isAdmin() && !this.auth.isDocente())) throw new Error('Inicia sesión como docente o administrador.');
+    const previous = id === undefined ? undefined : this.byId(id);
+    if (id !== undefined && !previous) throw new Error('El material ya no existe.');
+    if (previous && !this.auth.isAdmin() && previous.creatorUsername !== user.username) throw new Error('Solo puedes editar tus propios materiales.');
+    if (data.title.trim().length < 3 || data.title.length > 180) throw new Error('El título debe tener entre 3 y 180 caracteres.');
+    if (!data.description.trim() || data.description.length > 3000) throw new Error('Escribe una descripción de hasta 3000 caracteres.');
+    if (!this.areas().some(area => area.id === Number(data.areaId)) || ![1,2,3,4,5].includes(Number(data.grade))) throw new Error('Selecciona un área y grado válidos.');
+    if (!file && !previous?.fileId) throw new Error('Selecciona un archivo para guardar el material.');
+    const attachment = file ? await this.files.save(file) : { fileId: previous!.fileId, fileName: previous!.fileName, format: previous!.format };
+    try {
+      const payload = { ...data, title: data.title.trim(), description: data.description.trim(), ...attachment };
+      if (id !== undefined) {
+        if (this.auth.isAdmin()) this.updateResource(id, payload, user.name);
+        else this.updateTeacherResource(id, payload, user);
+      } else {
+        if (this.auth.isAdmin()) this.createResource({ ...payload, creatorUsername: user.username }, user.name);
+        else this.createTeacherResource(payload, user);
+      }
+    } catch (error) {
+      if (file && attachment.fileId) await this.files.remove(attachment.fileId).catch(() => {});
+      throw error;
+    }
+    if (file && previous?.fileId) await this.files.remove(previous.fileId).catch(() => {});
+  }
+
   private readonly platformId = inject(PLATFORM_ID);
   private readonly isBrowser = isPlatformBrowser(this.platformId);
 
@@ -214,6 +246,7 @@ export class CatalogService {
     const target = this.byId(id);
     const updated = this.resourcesState().filter((r) => r.id !== id);
     this.saveResources(updated);
+    if (target?.fileId) void this.files.remove(target.fileId).catch(() => {});
     this.recordAudit('Eliminación de material', performedBy, `Eliminado "${target?.title ?? id}"`);
   }
 
@@ -293,6 +326,7 @@ export class CatalogService {
 
     const updated = this.resourcesState().filter((r) => r.id !== id);
     this.saveResources(updated);
+    if (target.fileId) void this.files.remove(target.fileId).catch(() => {});
     this.recordAudit('Material docente eliminado', teacher.name, `Eliminado "${target.title}"`);
   }
 
@@ -371,14 +405,11 @@ export class CatalogService {
   }
 
   private saveResources(list: LibraryResource[]): void {
-    this.resourcesState.set(list);
     if (this.isBrowser) {
-      try {
-        localStorage.setItem(RESOURCES_KEY, JSON.stringify(list));
-      } catch {
-        // Ignorar
-      }
+      try { localStorage.setItem(RESOURCES_KEY, JSON.stringify(list)); }
+      catch { throw new Error('No se pudo guardar el catálogo. Revisa el espacio disponible.'); }
     }
+    this.resourcesState.set(list);
   }
 
   private saveAreas(list: CurricularArea[]): void {
@@ -398,7 +429,7 @@ export class CatalogService {
         const raw = localStorage.getItem(RESOURCES_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) {
+          if (Array.isArray(parsed)) {
             return parsed;
           }
         }
